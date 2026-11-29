@@ -333,9 +333,11 @@ internal sealed partial class NativeTrayIcon : IDisposable
     /// ERROR_TIMEOUT (1460) while Explorer is busy or restarting. A failed add is retried
     /// after a delay, and Explorer's TaskbarCreated broadcast re-adds the icon as well.
     /// </summary>
+    private static bool IsTrayIconDisabled => true;
+
     private void CreateOrModifyNotifyIcon()
     {
-        if (!IsVisible || _isDisposed)
+        if (IsTrayIconDisabled || !IsVisible || _isDisposed)
             return;
 
         NOTIFYICONDATAW notifyIconData;

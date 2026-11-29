@@ -176,8 +176,6 @@ public partial class App : WinoApplication,
         if (_isExiting || !isBackgroundBehavior)
             return false;
 
-        var createdLifetimeWindow = false;
-
         if (_backgroundLifetimeWindow == null)
         {
             try
@@ -189,7 +187,6 @@ public partial class App : WinoApplication,
                 lifetimeWindow.AppWindow.IsShownInSwitchers = false;
                 lifetimeWindow.Closed += BackgroundLifetimeWindowClosed;
                 _backgroundLifetimeWindow = lifetimeWindow;
-                createdLifetimeWindow = true;
             }
             catch (Exception ex)
             {
@@ -199,27 +196,10 @@ public partial class App : WinoApplication,
             }
         }
 
-        if (closeBehavior == AppCloseBehavior.RunInBackgroundWithoutTrayIcon)
-        {
-            DisposeTrayIcon();
-            LogActivation("Background shell close prepared without a system tray icon.");
-            return true;
-        }
-
-        EnsureTrayIconCreated();
-
-        if (_companionIntegration != null)
-        {
-            LogActivation("Background shell close prepared with the tray companion.");
-            return true;
-        }
-
-        if (createdLifetimeWindow)
-            ReleaseBackgroundLifetimeWindow();
-
-        Log.Error(
-            "System tray mode is selected, but the tray icon could not be created. Shell close was canceled to avoid leaving the application inaccessible.");
-        return false;
+        // System tray icon is intentionally disabled; always keep running silently in the background.
+        DisposeTrayIcon();
+        LogActivation("Background shell close prepared without a system tray icon.");
+        return true;
     }
 
     private void ReleaseBackgroundLifetimeWindow()
@@ -422,8 +402,7 @@ public partial class App : WinoApplication,
         _preferencesService.PreferenceChanged += PreferencesServiceChanged;
     }
 
-    private bool ShouldCreateTrayIcon()
-        => (_preferencesService?.AppCloseBehavior ?? AppCloseBehavior.RunInBackgroundWithTrayIcon) == AppCloseBehavior.RunInBackgroundWithTrayIcon;
+    private static bool ShouldCreateTrayIcon() => false;
 
     private void UpdateTrayIconState(bool allowCreation)
     {

@@ -1224,21 +1224,21 @@ public partial class PreferencesService(IConfigurationService configurationServi
             if (!_configurationService.Contains(nameof(AppCloseBehavior)))
             {
                 return _configurationService.Get(nameof(IsSystemTrayIconEnabled), true)
-                    ? AppCloseBehavior.RunInBackgroundWithTrayIcon
+                    ? AppCloseBehavior.RunInBackgroundWithoutTrayIcon
                     : AppCloseBehavior.Terminate;
             }
 
-            var configuredBehavior = _configurationService.Get(nameof(AppCloseBehavior), AppCloseBehavior.RunInBackgroundWithTrayIcon);
+            var configuredBehavior = _configurationService.Get(nameof(AppCloseBehavior), AppCloseBehavior.RunInBackgroundWithoutTrayIcon);
 
             return Enum.IsDefined(typeof(AppCloseBehavior), configuredBehavior)
                 ? configuredBehavior
-                : AppCloseBehavior.RunInBackgroundWithTrayIcon;
+                : AppCloseBehavior.RunInBackgroundWithoutTrayIcon;
         }
         set
         {
             var closeBehavior = Enum.IsDefined(typeof(AppCloseBehavior), value)
                 ? value
-                : AppCloseBehavior.RunInBackgroundWithTrayIcon;
+                : AppCloseBehavior.RunInBackgroundWithoutTrayIcon;
 
             _configurationService.Set(nameof(AppCloseBehavior), closeBehavior);
             _configurationService.Set(nameof(IsSystemTrayIconEnabled), closeBehavior == AppCloseBehavior.RunInBackgroundWithTrayIcon);
