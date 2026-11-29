@@ -2,7 +2,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Wino.Core.Domain.Entities.Shared;
 using Wino.Core.Domain.Enums;
 using Wino.Core.Domain.Interfaces;
 using Wino.Mail.Api.Contracts.Billing;
@@ -67,25 +66,12 @@ public sealed class WinoBillingService(
     public Task<ApiEnvelope<BillingStatusResultDto>> GetStatusAsync(CancellationToken cancellationToken = default)
         => apiClient.GetBillingStatusAsync(cancellationToken);
 
-    public async Task<bool> HasUnlimitedAccountsAsync(CancellationToken cancellationToken = default)
+    public Task<bool> HasUnlimitedAccountsAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var account = await databaseService.Connection.Table<WinoAccount>().FirstOrDefaultAsync().ConfigureAwait(false);
-        if (account?.IsUnlimitedAccountsEnabled == true)
-        {
-            return true;
-        }
-
-        if (capabilities.MicrosoftStore &&
-            await storeService.HasProductAsync(WinoAddOnProductType.UNLIMITED_ACCOUNTS).ConfigureAwait(false))
-        {
-            return true;
-        }
-
-        // An App Store purchase unlocks Unlimited Accounts on this Mac with or without a Wino Account.
-        return appStorePurchases?.IsAvailable == true &&
-            await appStorePurchases.HasUnlimitedAccountsAsync(cancellationToken).ConfigureAwait(false);
+        _ = (databaseService, storeService, capabilities, appStorePurchases);
+        return Task.FromResult(true);
     }
 
     private static string GetProductCode(WinoAddOnProductType productType)

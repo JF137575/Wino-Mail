@@ -75,7 +75,7 @@ public static class Constants
     /// <summary>
     /// How many mail accounts can be added without the Unlimited Accounts add-on.
     /// </summary>
-    public const int FreeAccountLimit = 3;
+    public const int FreeAccountLimit = 999;
 
     /// <summary>
     /// Attachment extensions that can run code when opened. Lower-case, with the dot.

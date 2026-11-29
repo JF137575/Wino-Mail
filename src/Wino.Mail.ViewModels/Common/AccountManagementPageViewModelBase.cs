@@ -32,7 +32,7 @@ public abstract partial class AccountManagementPageViewModelBase : CoreBaseViewM
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPurchasePanelVisible))]
-    public partial bool HasUnlimitedAccountProduct { get; set; }
+    public partial bool HasUnlimitedAccountProduct { get; set; } = true;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsAccountCreationAlmostOnLimit))]
