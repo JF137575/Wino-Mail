@@ -164,7 +164,6 @@ public static class OutlookIntegratorExtensions
             CcRecipients = ccAddresses,
             BccRecipients = bccAddresses,
             From = fromAddress,
-            InternetMessageId = MailHeaderExtensions.ToHeaderMessageId(mime.MessageId),
             IsReadReceiptRequested = mime.HasReadReceiptRequest(),
             ReplyTo = replyToAddresses,
         };
@@ -178,7 +177,11 @@ public static class OutlookIntegratorExtensions
         // Graph API throws an error if headers are included in send/patch operations.
         if (includeInternetHeaders)
         {
-            message.InternetMessageHeaders = GetHeaderList(mime);
+            var headers = GetHeaderList(mime);
+            if (headers.Count > 0)
+            {
+                message.InternetMessageHeaders = headers;
+            }
         }
 
         return message;
@@ -537,11 +540,7 @@ public static class OutlookIntegratorExtensions
             headers.Add(new InternetMessageHeader() { Name = name, Value = headerValue });
         }
 
-        // PRIORITY: Always include WinoLocalDraftHeader first if it exists.
-        var winoDraftHeader = mime.Headers.FirstOrDefault(h => h.Field == Wino.Core.Domain.Constants.WinoLocalDraftHeader);
-        if (winoDraftHeader != null)
-            AddHeader(winoDraftHeader.Field, winoDraftHeader.Value);
-
+        // Do not include internal Wino local draft headers (e.g. X-Draft-Id) in outgoing Graph drafts.
         // Fill remaining slots with custom headers only (avoid Graph restrictions).
         foreach (var header in mime.Headers)
         {

@@ -1450,12 +1450,9 @@ public class AccountService : BaseDatabaseService, IAccountService
         if (_providers.GetTraits(account.ProviderType).SupportsFocusedInbox)
             account.Preferences.IsFocusedInboxEnabled = true;
 
-        // Setup default signature.
-        var defaultSignature = await _signatureService.CreateDefaultSignatureAsync(account.Id);
-
-        account.Preferences.SignatureIdForNewMessages = defaultSignature.Id;
-        account.Preferences.SignatureIdForFollowingMessages = defaultSignature.Id;
-        account.Preferences.IsSignatureEnabled = true;
+        // Default external-link signature is intentionally disabled.
+        _ = _signatureService;
+        account.Preferences.IsSignatureEnabled = false;
 
         await Connection.InsertAsync(preferences, typeof(MailAccountPreferences));
 

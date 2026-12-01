@@ -2375,9 +2375,13 @@ public partial class MailService : BaseDatabaseService, IMailService
         message.From.Add(new MailboxAddress(string.IsNullOrWhiteSpace(selectedAlias.AliasSenderName) ? account.SenderName : selectedAlias.AliasSenderName, selectedAlias.AliasAddress));
         EnsureOutgoingMessageId(message, selectedAlias.AliasAddress);
 
-        if (!string.IsNullOrWhiteSpace(selectedAlias.ReplyToAddress))
+        var replyToAddress = selectedAlias.ReplyToAddress?.Trim();
+        var fromAddress = selectedAlias.AliasAddress?.Trim();
+
+        if (!string.IsNullOrWhiteSpace(replyToAddress) &&
+            !string.Equals(replyToAddress, fromAddress, StringComparison.OrdinalIgnoreCase))
         {
-            message.ReplyTo.Add(new MailboxAddress(selectedAlias.ReplyToAddress, selectedAlias.ReplyToAddress));
+            message.ReplyTo.Add(new MailboxAddress(replyToAddress, replyToAddress));
         }
 
         var builder = new BodyBuilder();

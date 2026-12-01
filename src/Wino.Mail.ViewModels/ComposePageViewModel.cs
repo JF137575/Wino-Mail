@@ -1332,9 +1332,13 @@ public partial class ComposePageViewModel : MailBaseViewModel,
 
         CurrentMimeMessage.ReplyTo.Clear();
 
-        if (!string.IsNullOrEmpty(SelectedAlias.ReplyToAddress))
+        var replyToAddress = SelectedAlias.ReplyToAddress?.Trim();
+        var fromAddress = SelectedAlias.AliasAddress?.Trim();
+
+        if (!string.IsNullOrEmpty(replyToAddress) &&
+            !string.Equals(replyToAddress, fromAddress, StringComparison.OrdinalIgnoreCase))
         {
-            CurrentMimeMessage.ReplyTo.Add(new MailboxAddress(SelectedAlias.ReplyToAddress, SelectedAlias.ReplyToAddress));
+            CurrentMimeMessage.ReplyTo.Add(new MailboxAddress(replyToAddress, replyToAddress));
         }
     }
 

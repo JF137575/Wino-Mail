@@ -28,13 +28,14 @@ public class SignatureService(IDatabaseService databaseService, IMessenger messe
 
     public async Task<AccountSignature> CreateDefaultSignatureAsync(Guid accountId)
     {
+        _ = appMetadataService;
+
         var defaultSignature = new AccountSignature()
         {
             Id = Guid.NewGuid(),
             MailAccountId = accountId,
-            // TODO: Should be translated?
             Name = "Wino Default Signature",
-            HtmlBody = $@"<p>Sent from <a href=""https://github.com/bkaankose/Wino-Mail/"">Wino Mail</a> for {appMetadataService.PlatformDisplayName}</p>"
+            HtmlBody = string.Empty
         };
 
         await Connection.InsertAsync(defaultSignature, typeof(AccountSignature));
